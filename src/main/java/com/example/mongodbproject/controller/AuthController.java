@@ -27,9 +27,19 @@ public class AuthController {
     private final PasswordEncoder encoder;
 
     @PostMapping("/register")
-    public ResponseEntity<?> register(@RequestBody @Valid RegisterRequest req) {
-        if (users.existsByUsername(req.username())) return ResponseEntity.badRequest().body("Username taken");
-        if (users.existsByEmail(req.email())) return ResponseEntity.badRequest().body("Email taken");
+    public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest req) {
+        if (users.existsByUsername(req.username())) {
+            return ResponseEntity.status(409).body(Map.of(
+                    "error", "USERNAME_TAKEN",
+                    "message", "Username already exists"
+            ));
+        }
+        if (users.existsByEmail(req.email())) {
+            return ResponseEntity.status(409).body(Map.of(
+                    "error", "EMAIL_TAKEN",
+                    "message", "Email already exists"
+            ));
+        }
 
         Role userRole = roles.findByName(ERole.ROLE_USER).orElseThrow();
         User u = User.builder()
@@ -39,8 +49,12 @@ public class AuthController {
                 .roles(Set.of(userRole))
                 .build();
         users.save(u);
-        return ResponseEntity.ok("Registered");
+
+        return ResponseEntity.ok(Map.of(
+                "message", "Registered"
+        ));
     }
+
 
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@RequestBody @Valid LoginRequest req) {

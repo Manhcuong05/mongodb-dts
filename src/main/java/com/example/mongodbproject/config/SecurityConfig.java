@@ -58,8 +58,8 @@ public class SecurityConfig {
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(ex -> ex
-                        .authenticationEntryPoint(entryPoint)      // chưa xác thực -> 401
-                        .accessDeniedHandler(accessDeniedHandler)  // thiếu quyền   -> 403
+                        .authenticationEntryPoint(entryPoint)
+                        .accessDeniedHandler(accessDeniedHandler)
                 )
                 .addFilterBefore(mongodbprojectFilter, UsernamePasswordAuthenticationFilter.class);
 

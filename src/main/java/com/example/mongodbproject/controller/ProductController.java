@@ -23,6 +23,18 @@ public class ProductController {
     public ResponseEntity<Product> create(@RequestBody Product p) {
         return ResponseEntity.ok(productRepository.save(p));
     }
+    @PutMapping("/{id}")
+    public ResponseEntity<Product> update(@PathVariable String id, @RequestBody Product p) {
+        return productRepository.findById(id)
+                .map(existing -> {
+                    existing.setName(p.getName());
+                    existing.setPrice(p.getPrice());
+                    existing.setQuantity(p.getQuantity());
+                    Product updated = productRepository.save(existing);
+                    return ResponseEntity.ok(updated);
+                })
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<?> delete(@PathVariable String id) {
